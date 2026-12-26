@@ -1,94 +1,87 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --royal:      #112250;
-  --sapphire:   #3C5070;
-  --quicksand:  #E0C58F;
-  --shellstone: #D9CBC2;
-  --ink:        #0A1628;
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; scrollbar-color: #12203A #E3EBF2; }
+body { @apply bg-ground text-ink font-sans antialiased; overflow-x: clip; font-size: 1.0625rem; line-height: 1.6; }
+h1, h2, h3 { text-wrap: balance; }
+::selection { background: #12203A; color: #F7BC45; }
+:focus-visible { outline: 3px solid #12203A; outline-offset: 3px; border-radius: 4px; }
+
+@layer components {
+  /* Archivo is one variable font: wide for display, narrow for ticket print. */
+  .wide   { font-stretch: 125%; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .narrow { font-stretch: 78%; }
+  .text-link { @apply font-semibold underline decoration-2 underline-offset-4 hover:decoration-4; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-3 rounded-lg bg-ink px-6 py-3.5 font-bold text-white
+           transition-colors duration-200 hover:bg-[#274170] disabled:cursor-wait disabled:opacity-60;
+  }
+  .field {
+    @apply block w-full rounded-lg border-2 border-ink/70 bg-white px-4 py-3 text-ink
+           placeholder:text-ink/60 focus:border-ink disabled:opacity-60;
+  }
+  .field[aria-invalid='true'] { @apply border-[#A3182B]; }
+
+  /*
+   * Ticket: a body and a stub joined at a perforation. Each half is masked
+   * with quarter-circle notches so the ground shows through. The stub sits
+   * below on phones and on the right from 768px up.
+   */
+  .ticket { --n: 14px; @apply grid; }
+  .ticket-body, .ticket-stub { @apply p-6 sm:p-8; }
+  .ticket-body {
+    border-radius: 14px 14px 0 0;
+    -webkit-mask: radial-gradient(var(--n) at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
+                  radial-gradient(var(--n) at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
+            mask: radial-gradient(var(--n) at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
+                  radial-gradient(var(--n) at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
+  }
+  .ticket-stub {
+    position: relative;
+    border-radius: 0 0 14px 14px;
+    -webkit-mask: radial-gradient(var(--n) at 0 0, #0000 97%, #000) left / 51% 100% no-repeat,
+                  radial-gradient(var(--n) at 100% 0, #0000 97%, #000) right / 51% 100% no-repeat;
+            mask: radial-gradient(var(--n) at 0 0, #0000 97%, #000) left / 51% 100% no-repeat,
+                  radial-gradient(var(--n) at 100% 0, #0000 97%, #000) right / 51% 100% no-repeat;
+  }
+  .ticket-stub::before {
+    content: ''; position: absolute; top: -1px; left: 22px; right: 22px;
+    border-top: 3px dotted rgb(18 32 58 / .5);
+  }
+  @media (min-width: 768px) {
+    .ticket { grid-template-columns: minmax(0, 1fr) 17rem; }
+    .ticket-body {
+      border-radius: 14px 0 0 14px;
+      -webkit-mask: radial-gradient(var(--n) at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat,
+                    radial-gradient(var(--n) at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+              mask: radial-gradient(var(--n) at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat,
+                    radial-gradient(var(--n) at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+    }
+    .ticket-stub {
+      border-radius: 0 14px 14px 0;
+      -webkit-mask: radial-gradient(var(--n) at 0 0, #0000 97%, #000) top / 100% 51% no-repeat,
+                    radial-gradient(var(--n) at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+              mask: radial-gradient(var(--n) at 0 0, #0000 97%, #000) top / 100% 51% no-repeat,
+                    radial-gradient(var(--n) at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+    }
+    .ticket-stub::before {
+      top: 22px; bottom: 22px; left: -1px; right: auto;
+      border-top: 0; border-left: 3px dotted rgb(18 32 58 / .5);
+    }
+  }
+
+  /* The hero stub tears off when you open a ticket. */
+  .tear { transform-origin: 0 100%; transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
+  .tear.torn { transform: translate(6px, 14px) rotate(3deg); }
+  @media (min-width: 768px) {
+    .tear:hover { transform: rotate(1.2deg); }
+    .tear.torn { transform: translate(20px, 16px) rotate(5deg); }
+  }
 }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-
-body {
-  background-color: #0A1628;
-  color: #D9CBC2;
-  font-family: 'Sora', system-ui, sans-serif;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .tear, .tear:hover, .tear.torn { transform: none; }
 }
-
-/* Scrollbar */
-::-webkit-scrollbar { width: 3px; }
-::-webkit-scrollbar-track { background: #0A1628; }
-::-webkit-scrollbar-thumb { background: #3C5070; border-radius: 2px; }
-
-/* Rule line */
-.rule { width: 100%; height: 1px; background: rgba(60,80,112,0.5); }
-
-/* Quicksand text */
-.text-qs { color: #E0C58F; }
-
-/* Scroll reveal — JS toggles .revealed */
-.reveal {
-  opacity: 0;
-  transform: translateY(32px);
-  transition: opacity 0.85s cubic-bezier(0.16,1,0.3,1), transform 0.85s cubic-bezier(0.16,1,0.3,1);
-}
-.reveal.revealed { opacity: 1; transform: translateY(0); }
-.reveal-delay-1 { transition-delay: 0.1s; }
-.reveal-delay-2 { transition-delay: 0.2s; }
-.reveal-delay-3 { transition-delay: 0.3s; }
-.reveal-delay-4 { transition-delay: 0.4s; }
-.reveal-delay-5 { transition-delay: 0.5s; }
-.reveal-delay-6 { transition-delay: 0.6s; }
-
-/* Hover link underline */
-.link-hover {
-  position: relative;
-  text-decoration: none;
-}
-.link-hover::after {
-  content: '';
-  position: absolute;
-  bottom: -2px; left: 0;
-  width: 0; height: 1px;
-  background: #E0C58F;
-  transition: width 0.35s cubic-bezier(0.16,1,0.3,1);
-}
-.link-hover:hover::after { width: 100%; }
-
-/* Blink */
-@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
-.animate-blink { animation: blink 1s step-end infinite; }
-
-/* ── Form elements ───────────────────────────────────────────────────── */
-input, textarea, select {
-  background-color: transparent;
-  color: inherit;
-}
-
-/* Select dropdown options — dark background cross-browser */
-select option {
-  background-color: #0D1A35;
-  color: #D9CBC2;
-}
-
-/* Remove default autofill yellow tint */
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-textarea:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #0D1A35 inset !important;
-  -webkit-text-fill-color: #D9CBC2 !important;
-  caret-color: #D9CBC2;
-}
-
-/* Spinner animation for loading state */
-@keyframes spin { to { transform: rotate(360deg); } }
-.animate-spin { animation: spin 0.8s linear infinite; }

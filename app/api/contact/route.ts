@@ -15,6 +15,10 @@ const ContactSchema = z.object({
   message: z.string().min(1, 'Please enter a message.').max(2000),
 })
 
+/** Escapes visitor input so it can't inject markup into the notification email. */
+const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+
 /* ── POST /api/contact ─────────────────────────────────────────────────── */
 /**
  * POST handler for the contact form endpoint.
@@ -91,7 +95,7 @@ export async function POST(req: Request) {
       from: 'My website <onboarding@resend.dev>',
       to: [recipientEmail],
       replyTo: email,
-      subject: `${subject} opportunity — from ${name}`,
+      subject: `${subject} from ${name}`,
       html: `
         <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#1a1a2e">
           <h2 style="border-bottom:2px solid #E0C58F;padding-bottom:8px;color:#112250">
@@ -100,11 +104,11 @@ export async function POST(req: Request) {
           <table style="width:100%;border-collapse:collapse;margin:16px 0">
             <tr>
               <td style="padding:8px 0;color:#555;width:90px"><strong>Name</strong></td>
-              <td style="padding:8px 0">${name}</td>
+              <td style="padding:8px 0">${escapeHtml(name)}</td>
             </tr>
             <tr>
               <td style="padding:8px 0;color:#555"><strong>Email</strong></td>
-              <td style="padding:8px 0"><a href="mailto:${email}">${email}</a></td>
+              <td style="padding:8px 0"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td>
             </tr>
             <tr>
               <td style="padding:8px 0;color:#555"><strong>Subject</strong></td>
@@ -112,7 +116,7 @@ export async function POST(req: Request) {
             </tr>
           </table>
           <div style="background:#f5f5f5;padding:16px;border-radius:8px;white-space:pre-wrap;line-height:1.6">
-            ${message.replace(/\n/g, '<br/>')}
+            ${escapeHtml(message).replace(/\n/g, '<br/>')}
           </div>
           <p style="color:#999;font-size:12px;margin-top:24px">
             Sent from your website.
